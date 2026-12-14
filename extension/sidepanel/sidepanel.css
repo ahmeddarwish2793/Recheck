@@ -1,0 +1,107 @@
+/* sidepanel/sidepanel.css
+   Simple styles for the ReCheck side panel. */
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  margin: 0;
+  padding: 16px;
+  color: #1f2328;
+  background: #ffffff;
+}
+
+/* Header: title on the left, switch on the right */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h1 {
+  font-size: 20px;
+  margin: 0;
+}
+
+h2 {
+  font-size: 15px;
+  margin: 0 0 8px 0;
+}
+
+.status {
+  font-size: 13px;
+  color: #59636e;
+  margin: 6px 0 20px 0;
+}
+
+/* ---------- Toggle switch ----------
+   The real checkbox is hidden. The .slider span is drawn as the track,
+   and its ::before pseudo-element is the round knob. */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;                 /* fill the whole label */
+  background: #c4c9cf;      /* grey = off */
+  border-radius: 24px;
+  transition: background 0.2s;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+/* When the checkbox is checked: green track, knob moves right */
+.switch input:checked + .slider {
+  background: #1a7f37;
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(20px);
+}
+
+/* Visible focus ring for keyboard users */
+.switch input:focus-visible + .slider {
+  outline: 2px solid #0969da;
+  outline-offset: 2px;
+}
+
+/* ---------- Instructions section ---------- */
+.section {
+  border-top: 1px solid #d1d9e0;
+  padding-top: 12px;
+}
+
+/* Greyed out while ReCheck is off */
+.section.disabled {
+  opacity: 0.5;
+}
+
+.empty {
+  font-size: 13px;
+  color: #59636e;
+}
+
+.instructions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}

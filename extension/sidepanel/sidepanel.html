@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ReCheck</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <!-- Header: name + on/off switch -->
+  <header class="header">
+    <h1>ReCheck</h1>
+
+    <!-- The switch is a normal checkbox. CSS makes it look like a toggle. -->
+    <label class="switch" title="Turn ReCheck on or off">
+      <input type="checkbox" id="toggle">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <!-- Short status line under the header -->
+  <p id="status" class="status">Loading…</p>
+
+  <!-- Instructions section: empty for now.
+       In later steps, each extracted instruction becomes one <li> here,
+       with a mark (✓ / ✗) once ChatGPT's answer has been checked. -->
+  <section id="instructions-section" class="section">
+    <h2>Instructions</h2>
+    <p id="empty-message" class="empty">
+      No instructions yet. They will appear here after you send a prompt on ChatGPT.
+    </p>
+    <ul id="instructions" class="instructions"></ul>
+  </section>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
