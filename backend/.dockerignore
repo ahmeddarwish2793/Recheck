@@ -1,0 +1,6 @@
+# backend/.dockerignore
+# Files Docker should NOT copy into the build (faster, smaller, no surprises)
+target/
+.idea/
+.vscode/
+*.iml

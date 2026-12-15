@@ -1,0 +1,15 @@
+# .gitignore – files Git should never commit
+
+# Java / Maven build output
+backend/target/
+
+# IDE settings
+.idea/
+*.iml
+.vscode/
+
+# macOS
+.DS_Store
+
+# Secrets (API keys come later, step 11 – never commit them)
+.env

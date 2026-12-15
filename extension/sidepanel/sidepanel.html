@@ -20,6 +20,13 @@
   <!-- Short status line under the header -->
   <p id="status" class="status">Loading…</p>
 
+  <!-- Backend connection: green dot = connected, red dot = not reachable -->
+  <div class="backend">
+    <span id="backend-dot" class="dot"></span>
+    <span id="backend-text">Backend: checking…</span>
+    <button id="backend-retry" class="link-button" type="button">Check again</button>
+  </div>
+
   <!-- Last prompt section: shows the last prompt sent on ChatGPT. -->
   <section id="prompt-section" class="section">
     <h2>Last prompt</h2>

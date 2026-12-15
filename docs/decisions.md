@@ -26,3 +26,13 @@
 - The chat URL is saved with the prompt already, so step 6 can tell conversations apart.
 - Prompt is shown with `textContent`, never `innerHTML`, so text in a prompt can't inject HTML into the panel.
 - Long prompts: line breaks kept (`white-space: pre-wrap`), box scrolls after 200 px.
+
+
+## Step 4 – Spring Boot backend skeleton (2026-12-15)
+
+- **Spring Boot 4.2.0, Java 21 (LTS), Maven.** Starter `spring-boot-starter-webmvc` (Spring Boot 4 name for "Spring Web"); tests with `spring-boot-starter-webmvc-test` (JUnit 5 + MockMvc).
+- Package `de.tudortmund.recheck`; REST controllers live in `api/`. First endpoint: `GET /api/health` → `{"status":"ok","service":"recheck-backend","version":"0.1.0"}`.
+- **Docker:** multi-stage Dockerfile (Maven+JDK to build, JRE-only image to run). `docker-compose.yml` in the repo root starts the backend on port 8080; PostgreSQL will be added there later.
+- **All backend calls go through the service worker** (`background.js`). The side panel (later the content script) sends a message (`{type: "CHECK_BACKEND"}`) and gets the result back. One place knows the backend URL; the content script on https://chatgpt.com couldn't call http://localhost directly anyway.
+- **No CORS setup on the backend:** the extension declares `host_permissions: ["http://localhost:8080/*"]`, which lets the service worker call the backend without CORS headers. Revisit if the backend is ever deployed to a real server.
+- fetch has a 3 s timeout; the panel shows a green/red dot and a "Check again" button.

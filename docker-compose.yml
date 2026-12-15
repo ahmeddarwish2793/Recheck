@@ -1,0 +1,10 @@
+# docker-compose.yml
+# Starts all ReCheck server parts with one command: docker compose up --build
+# For now that's only the backend. PostgreSQL joins in step 13.
+
+services:
+  backend:
+    build: ./backend          # use backend/Dockerfile
+    ports:
+      - "8080:8080"           # your computer's port 8080 -> container's port 8080
+    restart: unless-stopped   # restart automatically if it crashes
