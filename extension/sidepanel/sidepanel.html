@@ -20,6 +20,19 @@
   <!-- Short status line under the header -->
   <p id="status" class="status">Loading…</p>
 
+  <!-- Last prompt section: shows the last prompt sent on ChatGPT. -->
+  <section id="prompt-section" class="section">
+    <h2>Last prompt</h2>
+    <p id="prompt-empty" class="empty">
+      No prompt yet. Send a prompt on ChatGPT while ReCheck is on.
+    </p>
+    <!-- Hidden until there is a prompt to show -->
+    <div id="prompt-box" class="prompt-box" hidden>
+      <p id="prompt-time" class="prompt-time"></p>
+      <p id="prompt-text" class="prompt-text"></p>
+    </div>
+  </section>
+
   <!-- Instructions section: empty for now.
        In later steps, each extracted instruction becomes one <li> here,
        with a mark (✓ / ✗) once ChatGPT's answer has been checked. -->

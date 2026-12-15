@@ -15,12 +15,21 @@ function logState(isOn) {
 }
 
 // Called by prompt.js every time the user sends a prompt.
-function handlePrompt(promptText) {
+async function handlePrompt(promptText) {
   if (!recheckEnabled) {
     return; // switched off: ignore the prompt completely
   }
   console.log("[ReCheck] Prompt captured:\n" + promptText);
-  // Step 3 will send this to the side panel.
+
+  // Save the prompt in chrome.storage. The side panel listens for this
+  // change and shows the prompt. If the panel is closed, the prompt
+  // waits in storage and appears when the panel is opened.
+  const lastPrompt = {
+    text: promptText,
+    time: Date.now(),            // milliseconds since 1970, easy to store
+    url: window.location.href    // which chat it came from (used later, step 6)
+  };
+  await chrome.storage.local.set({ lastPrompt: lastPrompt });
 }
 
 // 1) When the page loads: read the saved switch value once.
