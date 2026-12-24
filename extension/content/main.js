@@ -21,15 +21,27 @@ async function handlePrompt(promptText) {
   }
   console.log("[ReCheck] Prompt captured:\n" + promptText);
 
-  // Save the prompt in chrome.storage. The side panel listens for this
-  // change and shows the prompt. If the panel is closed, the prompt
-  // waits in storage and appears when the panel is opened.
+  // 1) Save the prompt in chrome.storage. The side panel shows it (step 3).
   const lastPrompt = {
     text: promptText,
-    time: Date.now(),            // milliseconds since 1970, easy to store
-    url: window.location.href    // which chat it came from (used later, step 6)
+    time: Date.now(),            // milliseconds since 1970; also the ID of this prompt
+    url: window.location.href    // which chat it came from (used later)
   };
   await chrome.storage.local.set({ lastPrompt: lastPrompt });
+
+  // 2) Ask the service worker to extract the instructions.
+  //    Content scripts can't call our backend directly (chatgpt.com is https,
+  //    the backend is http://localhost), so the service worker does it.
+  //    We don't wait for the result here: it arrives in storage.
+  try {
+    chrome.runtime
+        .sendMessage({ type: "EXTRACT", prompt: promptText, promptTime: lastPrompt.time })
+        .catch((error) => console.warn("[ReCheck] Extraction message failed:", error));
+  } catch (error) {
+    // Happens after reloading the extension without reloading this tab
+    // ("Extension context invalidated"). Reloading the ChatGPT tab fixes it.
+    console.warn("[ReCheck] Could not reach the extension. Reload this tab.", error);
+  }
 }
 
 // 1) When the page loads: read the saved switch value once.

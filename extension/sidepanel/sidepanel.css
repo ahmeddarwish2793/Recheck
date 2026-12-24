@@ -166,7 +166,60 @@ h2 {
 
 /* ---------- Instructions ---------- */
 .instructions {
-  list-style: none;
+  list-style: none;         /* no bullet dots: the mark is our bullet */
   padding: 0;
   margin: 0;
+}
+
+/* One instruction: mark on the left, text + type label on the right */
+.instruction {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid #eaeef2;
+}
+
+.instruction:last-child {
+  border-bottom: none;
+}
+
+/* The mark: ○ = not checked yet. Later: ✓ (green) / ✗ (red). */
+.mark {
+  flex-shrink: 0;           /* never squeeze the mark */
+  width: 18px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 20px;
+  color: #8c959f;
+}
+
+.instruction-text {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Small grey label under the text, e.g. "MAX_WORDS" */
+.instruction-type {
+  display: block;
+  font-size: 11px;
+  color: #8c959f;
+  letter-spacing: 0.02em;
+}
+
+/* "Finding instructions…" */
+.empty.loading {
+  font-style: italic;
+}
+
+/* Error message */
+.empty.error {
+  color: #cf222e;
+}
+
+/* "Found by ..." line under the list */
+.source {
+  font-size: 11px;
+  color: #8c959f;
+  margin: 8px 0 0 0;
 }

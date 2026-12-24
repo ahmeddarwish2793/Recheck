@@ -1,6 +1,6 @@
 // sidepanel/sidepanel.js
-// Logic for the side panel: the on/off switch, the backend status
-// and the last captured prompt.
+// Logic for the side panel: the on/off switch, the backend status,
+// the last captured prompt and the instructions found in it.
 
 // Find the elements we need in sidepanel.html
 const toggle = document.getElementById("toggle");
@@ -14,6 +14,9 @@ const promptText = document.getElementById("prompt-text");
 const backendDot = document.getElementById("backend-dot");
 const backendText = document.getElementById("backend-text");
 const backendRetry = document.getElementById("backend-retry");
+const instructionsMessage = document.getElementById("instructions-message");
+const instructionsList = document.getElementById("instructions");
+const instructionsSource = document.getElementById("instructions-source");
 
 // ---------- On/off switch ----------
 
@@ -33,24 +36,6 @@ toggle.addEventListener("change", async () => {
   await chrome.storage.local.set({ enabled: isOn });
   showState(isOn);
 });
-
-// ---------- Last prompt ----------
-
-// Show a prompt object { text, time, url } in the panel.
-// If there is no prompt yet, show the "No prompt yet" message instead.
-function showPrompt(lastPrompt) {
-  if (!lastPrompt) {
-    promptEmpty.hidden = false;
-    promptBox.hidden = true;
-    return;
-  }
-  // textContent (not innerHTML): the prompt is shown as plain text,
-  // so HTML inside a prompt (e.g. "<b>hi</b>") is never run or rendered.
-  promptText.textContent = lastPrompt.text;
-  promptTime.textContent = "Sent at " + new Date(lastPrompt.time).toLocaleTimeString();
-  promptEmpty.hidden = true;
-  promptBox.hidden = false;
-}
 
 // ---------- Backend status ----------
 
@@ -80,25 +65,125 @@ async function checkBackend() {
 
 backendRetry.addEventListener("click", checkBackend);
 
+// ---------- Last prompt ----------
+
+// Show a prompt object { text, time, url } in the panel.
+// If there is no prompt yet, show the "No prompt yet" message instead.
+function showPrompt(lastPrompt) {
+  if (!lastPrompt) {
+    promptEmpty.hidden = false;
+    promptBox.hidden = true;
+    return;
+  }
+  // textContent (not innerHTML): the prompt is shown as plain text,
+  // so HTML inside a prompt (e.g. "<b>hi</b>") is never run or rendered.
+  promptText.textContent = lastPrompt.text;
+  promptTime.textContent = "Sent at " + new Date(lastPrompt.time).toLocaleTimeString();
+  promptEmpty.hidden = true;
+  promptBox.hidden = false;
+}
+
+// ---------- Instructions ----------
+
+// Show a one-line message in the Instructions section (and hide the list).
+// kind: "" (normal grey), "loading" (italic) or "error" (red)
+function showInstructionsMessage(text, kind) {
+  instructionsList.replaceChildren(); // remove all old <li>
+  instructionsSource.hidden = true;
+  instructionsMessage.textContent = text;
+  instructionsMessage.className = "empty " + kind;
+  instructionsMessage.hidden = false;
+}
+
+// Build one <li> for an instruction { text, type, value }:
+//   <li class="instruction">
+//     <span class="mark">○</span>
+//     <div><span class="instruction-text">Avoid em dashes</span>
+//          <span class="instruction-type">NO_EM_DASH</span></div>
+//   </li>
+// We build it with createElement + textContent, never innerHTML,
+// because the text comes from the LLM (see the security note in step 3).
+function createInstructionItem(instruction) {
+  const item = document.createElement("li");
+  item.className = "instruction";
+
+  const mark = document.createElement("span");
+  mark.className = "mark";
+  mark.textContent = "○"; // not checked yet; becomes ✓ / ✗ in step 8
+  mark.title = "Not checked yet";
+
+  const body = document.createElement("div");
+  const text = document.createElement("span");
+  text.className = "instruction-text";
+  text.textContent = instruction.text;
+  const type = document.createElement("span");
+  type.className = "instruction-type";
+  type.textContent = instruction.type;
+  body.append(text, type);
+
+  item.append(mark, body);
+  return item;
+}
+
+// Show the "extraction" object from storage (written by background.js).
+function showExtraction(extraction) {
+  if (!extraction) {
+    showInstructionsMessage(
+        "No instructions yet. They will appear here after you send a prompt on ChatGPT.", "");
+    return;
+  }
+
+  if (extraction.status === "loading") {
+    showInstructionsMessage("Finding instructions…", "loading");
+    return;
+  }
+
+  if (extraction.status === "error") {
+    showInstructionsMessage(
+        "Could not get instructions. Is the backend running? (" + extraction.error + ")", "error");
+    return;
+  }
+
+  // status === "done"
+  if (extraction.instructions.length === 0) {
+    showInstructionsMessage("No lasting instructions found in this prompt.", "");
+    return;
+  }
+
+  instructionsMessage.hidden = true;
+  const items = extraction.instructions.map(createInstructionItem);
+  instructionsList.replaceChildren(...items); // replace old list with new items
+
+  // "llm:qwen3.8-27b" -> "Found by qwen3.8-27b", "rules" -> fallback note
+  instructionsSource.textContent = extraction.source === "rules"
+      ? "Found by simple rules (LLM not available)"
+      : "Found by " + extraction.source.replace("llm:", "");
+  instructionsSource.hidden = false;
+}
+
 // ---------- Start ----------
 
-// 1) When the panel opens: read both saved values at once and show them.
-chrome.storage.local.get(["enabled", "lastPrompt"]).then((stored) => {
+// 1) When the panel opens: read all saved values at once and show them.
+chrome.storage.local.get(["enabled", "lastPrompt", "extraction"]).then((stored) => {
   showState(stored.enabled === true);
   showPrompt(stored.lastPrompt);
+  showExtraction(stored.extraction);
 });
 
 // Check the backend once when the panel opens.
 checkBackend();
 
 // 2) While the panel is open: update when something changes in storage
-//    (a new prompt from the ChatGPT tab, or the switch changed elsewhere).
+//    (a new prompt, new instructions, or the switch changed elsewhere).
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== "local") {
     return;
   }
   if (changes.lastPrompt) {
     showPrompt(changes.lastPrompt.newValue);
+  }
+  if (changes.extraction) {
+    showExtraction(changes.extraction.newValue);
   }
   if (changes.enabled) {
     showState(changes.enabled.newValue === true);

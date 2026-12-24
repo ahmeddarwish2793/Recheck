@@ -51,3 +51,14 @@
 - **API:** `POST /api/extract` with `{"prompt": "..."}` → `{"instructions": [...], "source": "..."}`; empty prompt → 400.
 - **Tests never call the real API**: the parser is tested with saved example answers, the fallback with a Mockito mock.
 - Mockito is loaded as a Java agent in surefire (`pom.xml`), because newer JDKs block its self-attach.
+
+
+## Step 6 – Show the instructions in the side panel (2026-12-24)
+
+- **Flow:** content script captures the prompt → sends `{type: "EXTRACT", prompt, promptTime}` to the service worker → service worker calls `POST /api/extract` → saves the result in `chrome.storage.local` under `extraction` → side panel shows it via `storage.onChanged`. Same storage "pipe" as `lastPrompt` (step 3), so results also appear if the panel was closed.
+- **`extraction` has three states:** `loading`, `done` (`instructions`, `source`) and `error` (`error`). The panel shows "Finding instructions…", the list, or a red error.
+- **`promptTime` is the prompt's ID.** If a newer prompt was sent while an older extraction was still running, the older result is dropped, so the panel never shows instructions for the wrong prompt.
+- The extension waits up to 40 s for `/api/extract`; the backend already falls back to rules after 30 s.
+- Each instruction is a list item with a mark (`○` = not checked yet; ✓/✗ in step 8), the text and its type. The panel says who found them ("Found by qwen3.8-27b" or "simple rules (LLM not available)").
+- List items are built with `createElement` + `textContent` (LLM output is never treated as HTML).
+- Only the instructions of the **last** prompt are shown for now; keeping instructions across prompts per conversation comes later.

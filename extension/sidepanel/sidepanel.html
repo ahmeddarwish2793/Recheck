@@ -6,51 +6,55 @@
   <link rel="stylesheet" href="sidepanel.css">
 </head>
 <body>
-  <!-- Header: name + on/off switch -->
-  <header class="header">
-    <h1>ReCheck</h1>
+<!-- Header: name + on/off switch -->
+<header class="header">
+  <h1>ReCheck</h1>
 
-    <!-- The switch is a normal checkbox. CSS makes it look like a toggle. -->
-    <label class="switch" title="Turn ReCheck on or off">
-      <input type="checkbox" id="toggle">
-      <span class="slider"></span>
-    </label>
-  </header>
+  <!-- The switch is a normal checkbox. CSS makes it look like a toggle. -->
+  <label class="switch" title="Turn ReCheck on or off">
+    <input type="checkbox" id="toggle">
+    <span class="slider"></span>
+  </label>
+</header>
 
-  <!-- Short status line under the header -->
-  <p id="status" class="status">Loading…</p>
+<!-- Short status line under the header -->
+<p id="status" class="status">Loading…</p>
 
-  <!-- Backend connection: green dot = connected, red dot = not reachable -->
-  <div class="backend">
-    <span id="backend-dot" class="dot"></span>
-    <span id="backend-text">Backend: checking…</span>
-    <button id="backend-retry" class="link-button" type="button">Check again</button>
+<!-- Backend connection: green dot = connected, red dot = not reachable -->
+<div class="backend">
+  <span id="backend-dot" class="dot"></span>
+  <span id="backend-text">Backend: checking…</span>
+  <button id="backend-retry" class="link-button" type="button">Check again</button>
+</div>
+
+<!-- Last prompt section: shows the last prompt sent on ChatGPT. -->
+<section id="prompt-section" class="section">
+  <h2>Last prompt</h2>
+  <p id="prompt-empty" class="empty">
+    No prompt yet. Send a prompt on ChatGPT while ReCheck is on.
+  </p>
+  <!-- Hidden until there is a prompt to show -->
+  <div id="prompt-box" class="prompt-box" hidden>
+    <p id="prompt-time" class="prompt-time"></p>
+    <p id="prompt-text" class="prompt-text"></p>
   </div>
+</section>
 
-  <!-- Last prompt section: shows the last prompt sent on ChatGPT. -->
-  <section id="prompt-section" class="section">
-    <h2>Last prompt</h2>
-    <p id="prompt-empty" class="empty">
-      No prompt yet. Send a prompt on ChatGPT while ReCheck is on.
-    </p>
-    <!-- Hidden until there is a prompt to show -->
-    <div id="prompt-box" class="prompt-box" hidden>
-      <p id="prompt-time" class="prompt-time"></p>
-      <p id="prompt-text" class="prompt-text"></p>
-    </div>
-  </section>
+<!-- Instructions section: the lasting instructions found in the last prompt.
+     Each instruction becomes one <li>, filled in by sidepanel.js.
+     The mark in front (○) becomes ✓ or ✗ once ChatGPT's answer has
+     been checked (step 8). -->
+<section id="instructions-section" class="section">
+  <h2>Instructions</h2>
+  <!-- One short message at a time: empty / loading / nothing found / error -->
+  <p id="instructions-message" class="empty">
+    No instructions yet. They will appear here after you send a prompt on ChatGPT.
+  </p>
+  <ul id="instructions" class="instructions"></ul>
+  <!-- Who found the instructions: the LLM or the fallback rules -->
+  <p id="instructions-source" class="source" hidden></p>
+</section>
 
-  <!-- Instructions section: empty for now.
-       In later steps, each extracted instruction becomes one <li> here,
-       with a mark (✓ / ✗) once ChatGPT's answer has been checked. -->
-  <section id="instructions-section" class="section">
-    <h2>Instructions</h2>
-    <p id="empty-message" class="empty">
-      No instructions yet. They will appear here after you send a prompt on ChatGPT.
-    </p>
-    <ul id="instructions" class="instructions"></ul>
-  </section>
-
-  <script src="sidepanel.js"></script>
+<script src="sidepanel.js"></script>
 </body>
 </html>
