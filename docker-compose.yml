@@ -7,4 +7,10 @@ services:
     build: ./backend          # use backend/Dockerfile
     ports:
       - "8080:8080"           # your computer's port 8080 -> container's port 8080
+    environment:
+      # Docker Compose reads these from the file ".env" next to this file
+      # (never committed, see .gitignore). ":-" means "or this default".
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://chat.kiconnect.nrw/api/v1}
+      LLM_MODEL: ${LLM_MODEL:-qwen3.8-27b}
     restart: unless-stopped   # restart automatically if it crashes

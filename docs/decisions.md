@@ -36,3 +36,18 @@
 - **All backend calls go through the service worker** (`background.js`). The side panel (later the content script) sends a message (`{type: "CHECK_BACKEND"}`) and gets the result back. One place knows the backend URL; the content script on https://chatgpt.com couldn't call http://localhost directly anyway.
 - **No CORS setup on the backend:** the extension declares `host_permissions: ["http://localhost:8080/*"]`, which lets the service worker call the backend without CORS headers. Revisit if the backend is ever deployed to a real server.
 - fetch has a 3 s timeout; the panel shows a green/red dot and a "Check again" button.
+
+
+## Step 5 – Instruction extraction with an LLM (2026-12-16, updated 2026-12-24)
+
+- **LLM first, rules as fallback.** `LlmExtractor` sends the prompt to an LLM; `RuleBasedExtractor` (regex patterns) is used when no key is set or the LLM call fails, so the extension keeps working.
+- **Provider: the university's Campus AI (KI:connect.nrw)**, free for TU Dortmund via API (tutor's advice, 2026-12-21). Replaces the paid OpenAI API planned first. Data stays with a university service, which is better for the study.
+- **API: OpenAI-compatible Chat Completions** (`POST https://chat.kiconnect.nrw/api/v1/chat/completions`). The OpenAI Responses API is not supported by Campus AI (400 `unsupported_model`). Because the format is OpenAI-compatible, switching provider only means changing `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`.
+- **Model: `qwen3.8-27b`** (default, configurable via `LLM_MODEL`). In a first test it extracted only the lasting rules ("formal tone", "avoid em dashes") in 5.4 s; `OpenAI GPT OSS 120B` wrongly kept the one-time task ("Shorten the paragraph") and took 12.9 s. GPT 6 Luna (mentioned by the tutor) was not in the model list for my key. Only one test prompt so far, so re-evaluate with real prompts.
+- **Structured outputs** (`response_format: json_schema`, strict) force the answer `{"instructions":[{text, type, value}]}`; `type` is limited to the `InstructionType` enum. `value` is a plain string (`""` = none, converted to `null`) because nullable types may not be supported by every server. The parser also tolerates JSON wrapped in a code fence.
+- **`ExtractionService`** chooses LLM or rules and reports it: `"source": "llm:<model>"` or `"rules"`.
+- **API key only on the backend**, from the environment variable `LLM_API_KEY` (`.env` for Docker Compose, gitignored; `.env.example` committed). Never in the extension, never in Git.
+- Timeout 30 s (Campus AI answered in 5–13 s), then fallback.
+- **API:** `POST /api/extract` with `{"prompt": "..."}` → `{"instructions": [...], "source": "..."}`; empty prompt → 400.
+- **Tests never call the real API**: the parser is tested with saved example answers, the fallback with a Mockito mock.
+- Mockito is loaded as a Java agent in surefire (`pom.xml`), because newer JDKs block its self-attach.

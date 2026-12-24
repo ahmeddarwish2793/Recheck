@@ -47,6 +47,32 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+
+			<!-- Mockito (fake objects in tests) needs a "Java agent" to work.
+                 Newer Java versions no longer let it attach itself while running
+                 (that was the "Mockito is currently self-attaching" warning).
+                 These two plugins load it properly when the tests start:
+                 1) dependency plugin: finds the path of the mockito-core jar
+                    and stores it in the property ${org.mockito:mockito-core:jar}
+                 2) surefire (runs the tests): starts the test JVM with that agent -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>properties</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
 </project>

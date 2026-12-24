@@ -8,14 +8,13 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
-# Copy pom.xml first and download dependencies. Docker caches this layer,
-# so dependencies are only downloaded again when pom.xml changes.
 COPY pom.xml .
-RUN mvn -B -q dependency:go-offline
-
-# Now copy the source code and build the jar (tests run separately with mvn test).
 COPY src ./src
-RUN mvn -B -q -DskipTests package
+
+# --mount=type=cache keeps Maven's download folder (/root/.m2) between builds.
+# Libraries are downloaded once and reused, even when pom.xml changes.
+# No -q: Maven prints what it downloads, so you can see it's not stuck.
+RUN --mount=type=cache,target=/root/.m2 mvn -B -DskipTests package
 
 # ---------- Stage 2: run ----------
 FROM eclipse-temurin:21-jre
