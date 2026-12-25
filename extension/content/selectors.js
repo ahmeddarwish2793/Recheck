@@ -18,5 +18,16 @@ const SELECTORS = {
   // The round arrow button that sends the prompt.
   // Note: aria-label="Send" is English. Users with ChatGPT in another
   // language may see a different label. We handle that later (step 14).
-  sendButton: 'button[aria-label="Send"]'
+  sendButton: 'button[aria-label="Send"]',
+
+  // One ChatGPT answer (the element that holds the answer's text).
+  // There is one per answer in the chat; the LAST one is the newest.
+  assistantMessage: 'div[data-markdown-text-style="assistant-message"]',
+
+  // The element around an answer that carries its unique ID.
+  messageIdHolder: '[data-chatgpt-selection-message-id]',
+
+  // The square Stop button. It exists only while ChatGPT is writing.
+  // Same language limitation as sendButton.
+  stopButton: 'button[aria-label="Stop"]'
 };

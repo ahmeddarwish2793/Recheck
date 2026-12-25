@@ -1,6 +1,6 @@
 // sidepanel/sidepanel.js
 // Logic for the side panel: the on/off switch, the backend status,
-// the last captured prompt and the instructions found in it.
+// the last captured prompt, ChatGPT's answer and the instructions.
 
 // Find the elements we need in sidepanel.html
 const toggle = document.getElementById("toggle");
@@ -17,6 +17,15 @@ const backendRetry = document.getElementById("backend-retry");
 const instructionsMessage = document.getElementById("instructions-message");
 const instructionsList = document.getElementById("instructions");
 const instructionsSource = document.getElementById("instructions-source");
+const replySection = document.getElementById("reply-section");
+const replyStatus = document.getElementById("reply-status");
+const replyDetails = document.getElementById("reply-details");
+const replyText = document.getElementById("reply-text");
+
+// The newest prompt and answer from storage. We keep both, because the
+// answer section needs both to decide what to show (see showReply).
+let currentPrompt = null;
+let currentReply = null;
 
 // ---------- On/off switch ----------
 
@@ -27,6 +36,7 @@ function showState(isOn) {
       ? "ReCheck is ON. It works on chatgpt.com."
       : "ReCheck is OFF. Turn it on to start.";
   promptSection.classList.toggle("disabled", !isOn);
+  replySection.classList.toggle("disabled", !isOn);
   instructionsSection.classList.toggle("disabled", !isOn);
 }
 
@@ -81,6 +91,36 @@ function showPrompt(lastPrompt) {
   promptTime.textContent = "Sent at " + new Date(lastPrompt.time).toLocaleTimeString();
   promptEmpty.hidden = true;
   promptBox.hidden = false;
+}
+
+// ---------- ChatGPT's answer ----------
+
+// Count words: split at any whitespace, ignore empty pieces.
+function countWords(text) {
+  return text.split(/\s+/).filter((word) => word !== "").length;
+}
+
+// Show the answer status for the current prompt:
+//   no prompt yet                       -> "No answer yet."
+//   answer belongs to the current prompt -> "Answer captured: 123 words" + text
+//   otherwise                           -> "Waiting for ChatGPT's answer…"
+function showReply() {
+  if (!currentPrompt) {
+    replyStatus.textContent = "No answer yet.";
+    replyStatus.className = "empty";
+    replyDetails.hidden = true;
+    return;
+  }
+  if (!currentReply || currentReply.promptTime !== currentPrompt.time) {
+    replyStatus.textContent = "Waiting for ChatGPT's answer…";
+    replyStatus.className = "empty loading";
+    replyDetails.hidden = true;
+    return;
+  }
+  replyStatus.textContent = "Answer captured: " + countWords(currentReply.text) + " words";
+  replyStatus.className = "empty";
+  replyText.textContent = currentReply.text; // textContent: never run HTML
+  replyDetails.hidden = false;
 }
 
 // ---------- Instructions ----------
@@ -164,9 +204,12 @@ function showExtraction(extraction) {
 // ---------- Start ----------
 
 // 1) When the panel opens: read all saved values at once and show them.
-chrome.storage.local.get(["enabled", "lastPrompt", "extraction"]).then((stored) => {
+chrome.storage.local.get(["enabled", "lastPrompt", "lastReply", "extraction"]).then((stored) => {
   showState(stored.enabled === true);
   showPrompt(stored.lastPrompt);
+  currentPrompt = stored.lastPrompt || null;
+  currentReply = stored.lastReply || null;
+  showReply();
   showExtraction(stored.extraction);
 });
 
@@ -174,13 +217,19 @@ chrome.storage.local.get(["enabled", "lastPrompt", "extraction"]).then((stored) 
 checkBackend();
 
 // 2) While the panel is open: update when something changes in storage
-//    (a new prompt, new instructions, or the switch changed elsewhere).
+//    (a new prompt, a new answer, new instructions, or the switch changed elsewhere).
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== "local") {
     return;
   }
   if (changes.lastPrompt) {
     showPrompt(changes.lastPrompt.newValue);
+    currentPrompt = changes.lastPrompt.newValue || null;
+    showReply();
+  }
+  if (changes.lastReply) {
+    currentReply = changes.lastReply.newValue || null;
+    showReply();
   }
   if (changes.extraction) {
     showExtraction(changes.extraction.newValue);

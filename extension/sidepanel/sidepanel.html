@@ -40,6 +40,18 @@
   </div>
 </section>
 
+<!-- Answer section: status of ChatGPT's answer to the last prompt.
+     <details> is a built-in HTML element that can be opened and closed
+     by clicking its <summary>, so the full text doesn't take up space. -->
+<section id="reply-section" class="section">
+  <h2>ChatGPT's answer</h2>
+  <p id="reply-status" class="empty">No answer yet.</p>
+  <details id="reply-details" class="reply-details" hidden>
+    <summary>Show answer text</summary>
+    <p id="reply-text" class="reply-text"></p>
+  </details>
+</section>
+
 <!-- Instructions section: the lasting instructions found in the last prompt.
      Each instruction becomes one <li>, filled in by sidepanel.js.
      The mark in front (○) becomes ✓ or ✗ once ChatGPT's answer has

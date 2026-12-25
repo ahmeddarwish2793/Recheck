@@ -164,6 +164,26 @@ h2 {
   overflow-y: auto;
 }
 
+/* ---------- ChatGPT's answer ---------- */
+.reply-details summary {
+  font-size: 13px;
+  color: #0969da;
+  cursor: pointer;
+}
+
+.reply-text {
+  font-size: 13px;
+  margin: 8px 0 0 0;
+  padding: 10px 12px;
+  background: #f6f8fa;
+  border: 1px solid #d1d9e0;
+  border-radius: 8px;
+  white-space: pre-wrap;    /* keep line breaks and lists readable */
+  overflow-wrap: anywhere;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
 /* ---------- Instructions ---------- */
 .instructions {
   list-style: none;         /* no bullet dots: the mark is our bullet */

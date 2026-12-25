@@ -62,3 +62,13 @@
 - Each instruction is a list item with a mark (`○` = not checked yet; ✓/✗ in step 8), the text and its type. The panel says who found them ("Found by qwen3.8-27b" or "simple rules (LLM not available)").
 - List items are built with `createElement` + `textContent` (LLM output is never treated as HTML).
 - Only the instructions of the **last** prompt are shown for now; keeping instructions across prompts per conversation comes later.
+
+
+## Step 7 – Capture ChatGPT's finished answer (2026-12-25)
+
+- **Selectors checked in DevTools:** answer text `div[data-markdown-text-style="assistant-message"]` (newest = last on the page), message ID from the ancestor `[data-chatgpt-selection-message-id]`, Stop button `button[aria-label="Stop"]`. All in `selectors.js`.
+- **New file `content/reply.js`.** A `MutationObserver` on `<body>` (child list, text, `aria-label` attributes) starts when a prompt is sent and stops when the answer is complete, after 3 minutes, or when a newer prompt starts a new watch.
+- **"Finished" = three conditions:** more answers on the page than at send time (so an old answer is never taken), no Stop button, and the text unchanged for 1.5 s (text can still arrive just after Stop disappears).
+- The answer is read with `innerText` and saved as `lastReply` (`text`, `messageId`, `promptTime`, `time`) in `chrome.storage.local`. `promptTime` links it to its prompt.
+- The side panel shows "Waiting for ChatGPT's answer…" / "Answer captured: N words" and the full text in a collapsible `<details>` box. The answer is not sent to the backend yet (step 8).
+- **Known limitations:** `aria-label="Stop"` is English only (like Send); regenerated or edited answers aren't handled yet; `innerText` may include small UI text inside answers (e.g. code-block buttons). Revisit in step 14.
